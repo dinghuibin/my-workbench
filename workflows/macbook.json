@@ -1,0 +1,123 @@
+{
+ "provider": {
+  "id": "macbook",
+  "name": "MacBook Pro M5",
+  "url": "http://127.0.0.1:18189"
+ },
+ "defaultWorkflow": "qwen-image",
+ "defaultTier": "standard",
+ "workflows": [
+  {
+   "id": "qwen-image",
+   "name": "Qwen-Image 2.1 · 文生图",
+   "defaultNegative": "nsfw, worst quality, bad anatomy, watermark, lowres, blurry",
+   "note": "三档：6 步蒸馏 / 6 步增强（默认）/ 28 步基础模型；1024²，文本编码器在 CPU",
+   "graph": "qwen21-mac.api.json",
+   "edit": {
+    "positive": [
+     "5",
+     "prompt"
+    ],
+    "negative": [
+     "5",
+     "negative_prompt"
+    ],
+    "seed": [
+     "10",
+     "noise_seed"
+    ]
+   },
+   "tiers": [
+    {
+     "id": "fast",
+     "label": "快速",
+     "steps": 6,
+     "negative": true,
+     "graph": "qwen21-mac.api.json",
+     "note": "6 步蒸馏 · 约 90 秒，构图偏简单"
+    },
+    {
+     "id": "standard",
+     "label": "标准",
+     "steps": 6,
+     "negative": true,
+     "graph": "qwen21-mac-upsampled.api.json",
+     "note": "6 步增强（把提示词扩写蒸进 LoRA）· 约 2 分钟，短提示词明显更丰富"
+    },
+    {
+     "id": "high",
+     "label": "精细",
+     "steps": 28,
+     "negative": true,
+     "graph": "qwen21-mac-28step.api.json",
+     "note": "基础模型 28 步 · 约 7 分钟，质感与光影最好",
+     "edit": {
+      "seed": [
+       "7",
+       "seed"
+      ],
+      "steps": [
+       "7",
+       "steps"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "moss",
+   "name": "MOSS-Image SFT · 文生图",
+   "defaultNegative": "nsfw, worst quality, bad anatomy, watermark, jpeg artifact, blurry, low resolution",
+   "note": "文字与中文指令强；768²，标准 25 步实测约 133 秒",
+   "graph": "moss-mac.api.json",
+   "edit": {
+    "positive": [
+     "4",
+     "text"
+    ],
+    "negative": [
+     "5",
+     "text"
+    ],
+    "seed": [
+     "8",
+     "seed"
+    ]
+   },
+   "tiers": [
+    {
+     "id": "standard",
+     "label": "标准",
+     "steps": 25,
+     "negative": true,
+     "note": "25 步 CFG 2.5，约 133 秒",
+     "edit": {
+      "steps": [
+       "8",
+       "steps"
+      ]
+     }
+    },
+    {
+     "id": "fast",
+     "label": "快速",
+     "steps": 4,
+     "negative": false,
+     "graph": "moss-mac-fast.api.json",
+     "note": "4 步蒸馏 LoRA（CFG 1，无负向），约 76 秒",
+     "requiresLora": "moss_sft_4step_rank_64_lora_comfyui.safetensors",
+     "edit": {
+      "positive": [
+       "4",
+       "text"
+      ],
+      "seed": [
+       "10",
+       "noise_seed"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

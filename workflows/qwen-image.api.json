@@ -1,0 +1,111 @@
+{
+ "461": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "filename_prefix": "DSH_Qwen_Image_2.1",
+   "images": [
+    "474",
+    0
+   ]
+  }
+ },
+ "469": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen-image-2.1-UC-int8_convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "Qwen Image 2.1 UC INT8"
+  }
+ },
+ "470": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "prompt": "",
+   "negative_prompt": "",
+   "resolution": 1024,
+   "clip": [
+    "471",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Qwen Image 2.1 Prompt Encoder"
+  }
+ },
+ "471": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Qwen3-VL 8B Encoder"
+  }
+ },
+ "472": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+  },
+  "_meta": {
+   "title": "Qwen Image 2.1 VAE"
+  }
+ },
+ "473": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 768,
+   "height": 1152,
+   "batch_size": 1
+  },
+  "_meta": {
+   "title": "2:3 Canvas"
+  }
+ },
+ "474": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "475",
+    0
+   ],
+   "vae": [
+    "472",
+    0
+   ]
+  }
+ },
+ "475": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 0,
+   "steps": 28,
+   "cfg": 1,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1,
+   "model": [
+    "469",
+    0
+   ],
+   "positive": [
+    "470",
+    0
+   ],
+   "negative": [
+    "470",
+    1
+   ],
+   "latent_image": [
+    "473",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Official Qwen Image 2.1 Sampling"
+  }
+ }
+}

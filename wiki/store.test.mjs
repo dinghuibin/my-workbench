@@ -1,0 +1,66 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {promises as fs} from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import {createStore} from "./store.mjs";
+
+test("CJK query, scoped links, asset traversal and runtime snapshots",async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),"donggong-store-"));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const notes=path.join(root,"notes"), assets=path.join(root,"assets");
+  await fs.mkdir(notes); await fs.mkdir(assets);
+  const key = n => n.repeat(32);
+  const add = async(n,title,body,wiki="main",attachment) => {
+    const id=key(n);
+    await fs.writeFile(path.join(notes,id+".json"),JSON.stringify({id,title,text:body,format:"markdown",tags:["运维"],source:{wiki},attachment}));
+    return id;
+  };
+  const id=await add("a","显卡轮换","Strata 和 ComfyUI 共享一张显卡。");
+  const other=await add("b","显卡轮换","另一本库。","archive");
+  const referring=await add("c","运行方式","详见 [[原名|显卡轮换#切换]]。");
+  const sys=await add("d","$:/系统","不应读到");
+  const linked=await add("e","图片","", "main",{file:"image.png",mime:"image/png",size:3});
+  const unsafe=await add("f","不安全","", "main",{file:"../secret",mime:"image/png"});
+  await fs.writeFile(path.join(assets,"image.png"),"png");
+  const s=createStore(root);
+  assert.equal((await s.list()).total,5);
+  assert.equal((await s.list({wiki:"archive"})).total,1);
+  assert.equal((await s.search("显卡轮换如何影响 ComfyUI"))[0].id,id);
+  assert.equal((await s.backlinks(id)).items[0].id,referring);
+  assert.equal((await s.resolve("显卡轮换","archive")).id,other);
+  assert.equal(await s.resolve("显卡轮换"),null);
+  assert.equal(await s.get(sys),null);
+  assert.equal(await s.asset(unsafe),null);
+  const asset=await s.asset(linked);
+  assert.equal(await asset.handle.readFile("utf8"),"png"); await asset.handle.close();
+  await fs.rename(path.join(assets,"image.png"),path.join(root,"real-file"));
+  await fs.symlink(path.join(root,"real-file"),path.join(assets,"image.png"));
+  assert.equal(await s.asset(linked),null);
+  const newId=await add("1","新条目","重新载入");
+  assert.equal((await s.get(newId)).title,"新条目");
+  const bodies=path.join(root,"bodies"); await fs.mkdir(bodies);
+  const bodyId=key("2"), bodyFile=bodyId+".md";
+  await fs.writeFile(path.join(bodies,bodyFile),"# Markdown 正文\n");
+  await fs.writeFile(path.join(notes,bodyId+".json"),JSON.stringify({id:bodyId,title:"拆分正文",bodyFile,format:"markdown",tags:[],source:{wiki:"main"}}));
+  assert.equal((await s.get(bodyId)).text,"# Markdown 正文\n");
+});
+
+test("tag filter and tag counts come from the raw layer", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "donggong-tag-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const store = createStore(root);
+  await store.create({ title: "甲", text: "显卡轮换", tags: ["运维", "显卡"] });
+  await store.create({ title: "乙", text: "显卡轮换", tags: ["运维"] });
+  await store.create({ title: "丙", text: "素材笔记", tags: ["素材"] });
+  const page = await store.list({ tag: "显卡" });
+  assert.equal(page.total, 1);
+  assert.equal(page.items[0].title, "甲");
+  assert.equal((await store.list()).total, 3);
+  assert.equal((await store.list({ tag: "缺失" })).total, 0);
+  const counts = await store.tagCounts();
+  assert.deepEqual(counts[0], { name: "运维", count: 2 });
+  assert.equal(counts.length, 3);
+  const [first] = (await store.list({ tag: "运维" })).items;
+  assert.match(first.modified, /^\d{4}-\d{2}-\d{2}T/);
+});

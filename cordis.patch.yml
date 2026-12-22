@@ -1,0 +1,6 @@
+- insert:
+    - id: my-workbench
+      name: '@local/my-workbench'
+      config:
+        wiki: {}
+# 2026-12-21: reload after extending queued polling to Generate view

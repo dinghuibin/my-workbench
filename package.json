@@ -1,0 +1,85 @@
+{
+  "name": "@local/my-workbench",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "exam.js",
+    "store.js",
+    "session-tools.js",
+    "conversation-activity.js",
+    "ai.js",
+    "qa.js",
+    "audit.js",
+    "dossier.js",
+    "comfyui.js",
+    "dayone.js",
+    "gallery.js",
+    "image-workflows.js",
+    "workflows/index.json",
+    "workflows/moss.api.json",
+    "workflows/moss-fast.api.json",
+    "workflows/qwen-image.api.json",
+    "workflows/z-image.api.json",
+    "workflows/flux3-klein.api.json",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "client.cm.js",
+    "cm/entry.mjs",
+    "cm/build.mjs",
+    "cm/package.json",
+    "workflows/qwen21.api.json",
+    "workflows/moss-sft.api.json",
+    "macbook.js",
+    "workflows/macbook.json",
+    "workflows/qwen21-mac.api.json",
+    "workflows/qwen21-mac-upsampled.api.json",
+    "workflows/qwen21-mac-28step.api.json",
+    "workflows/moss-mac.api.json",
+    "workflows/moss-mac-fast.api.json",
+    "reading.js",
+    "dayone-media.js",
+    "wiki/index.js",
+    "client.wiki.js",
+    "wiki/activity.mjs",
+    "wiki/ai.mjs",
+    "wiki/books.mjs",
+    "wiki/gate.mjs",
+    "wiki/layered.mjs",
+    "wiki/pipeline.mjs",
+    "wiki/store.mjs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-storage-domain": "0.2.2-rc.5",
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^6.5.438",
+    "zod": "^4.6.6"
+  },
+  "scripts": {
+    "test": "node --test *.test.js wiki/*.test.mjs",
+    "build:editor": "npm --prefix cm run build && cp cm/dist/client.cm.js client.cm.js"
+  }
+}

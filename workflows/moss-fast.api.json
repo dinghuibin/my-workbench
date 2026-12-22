@@ -1,0 +1,15 @@
+{
+  "1": {"class_type":"UNETLoader","inputs":{"unet_name":"moss_image_sft_bf16.safetensors","weight_dtype":"default"}},
+  "2": {"class_type":"CLIPLoader","inputs":{"clip_name":"qwen3.5_9b_bf16.safetensors","type":"moss_image","device":"cpu"}},
+  "3": {"class_type":"VAELoader","inputs":{"vae_name":"flux2-vae_small.safetensors"}},
+  "20": {"class_type":"LoraLoaderModelOnly","inputs":{"model":["1",0],"lora_name":"moss_sft_4step_rank_64_lora_comfyui.safetensors","strength_model":1.0}},
+  "4": {"class_type":"CLIPTextEncode","inputs":{"text":"","clip":["2",0]},"_meta":{"title":"Positive Prompt"}},
+  "6": {"class_type":"EmptyFlux2LatentImage","inputs":{"width":864,"height":1536,"batch_size":1}},
+  "30": {"class_type":"BasicGuider","inputs":{"model":["20",0],"conditioning":["4",0]}},
+  "31": {"class_type":"KSamplerSelect","inputs":{"sampler_name":"euler"}},
+  "32": {"class_type":"ManualSigmas","inputs":{"sigmas":"1.0, 0.91, 0.717, 0.024, 0.0"}},
+  "33": {"class_type":"RandomNoise","inputs":{"noise_seed":0}},
+  "34": {"class_type":"SamplerCustomAdvanced","inputs":{"noise":["33",0],"guider":["30",0],"sampler":["31",0],"sigmas":["32",0],"latent_image":["6",0]}},
+  "9": {"class_type":"VAEDecode","inputs":{"samples":["34",0],"vae":["3",0]}},
+  "10": {"class_type":"SaveImage","inputs":{"filename_prefix":"my_workbench_moss_fast","images":["9",0]}}
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "My workbench",
+    "description": "A personal bullet-journal and GTD panel inside DSH: today, projects, notes, journal, inbox, ask, stakeholders, images, log and trash. Notes reproduce Obsidian's Live Preview with CodeMirror 6; the journal talks to Day One on this Mac and saves as you write, then syncs; images render on local ComfyUI or on a MacBook over the LAN. Data lives in the plugin's own storage domain and survives shutdown."
+  }
+}

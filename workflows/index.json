@@ -1,0 +1,173 @@
+{
+  "provider": {
+    "id": "deskone",
+    "name": "DeskOne",
+    "url": "http://127.0.0.1:8288"
+  },
+  "defaultWorkflow": "qwen-image",
+  "defaultTier": "standard",
+  "workflows": [
+    {
+      "id": "qwen-image",
+      "name": "Qwen-Image 2.1 · 文生图",
+      "defaultNegative": "nsfw, worst quality, bad anatomy, watermark, lowres, blurry",
+      "note": "28 步 · CFG 1 · UC int8，16GB 卡上最稳，适合写实与中文理解",
+      "graph": "qwen-image.api.json",
+      "edit": {
+        "positive": [
+          "470",
+          "prompt"
+        ],
+        "negative": [
+          "470",
+          "negative_prompt"
+        ],
+        "seed": [
+          "475",
+          "seed"
+        ],
+        "steps": [
+          "475",
+          "steps"
+        ]
+      },
+      "tiers": [
+        {
+          "id": "standard",
+          "label": "标准",
+          "steps": 28,
+          "negative": true,
+          "note": "官方 28 步，约 1–3 分钟"
+        }
+      ]
+    },
+    {
+      "id": "z-image",
+      "name": "Z-Image Turbo · 文生图",
+      "defaultNegative": "写实过度，丑陋五官，畸形，多余手指，模糊五官，水印，文字，logo，低分辨率",
+      "note": "8 步 · 默认 1024×1024 · 最快，适合试构图",
+      "graph": "z-image.api.json",
+      "edit": {
+        "positive": [
+          "4",
+          "text"
+        ],
+        "negative": [
+          "5",
+          "text"
+        ],
+        "seed": [
+          "2",
+          "seed"
+        ],
+        "steps": [
+          "2",
+          "steps"
+        ]
+      },
+      "tiers": [
+        {
+          "id": "standard",
+          "label": "标准",
+          "steps": 8,
+          "negative": true,
+          "note": "Turbo 8 步，约 20–60 秒"
+        }
+      ]
+    },
+    {
+      "id": "flux3-klein",
+      "name": "Flux3 Klein · 文生图",
+      "defaultNegative": "",
+      "note": "15 步 · CFG 1 · bf16，质感好，比 Z-Image 慢",
+      "graph": "flux3-klein.api.json",
+      "edit": {
+        "positive": [
+          "29",
+          "text"
+        ],
+        "negative": [
+          "36",
+          "text"
+        ],
+        "seed": [
+          "31",
+          "seed"
+        ],
+        "steps": [
+          "31",
+          "steps"
+        ]
+      },
+      "tiers": [
+        {
+          "id": "standard",
+          "label": "标准",
+          "steps": 15,
+          "negative": true,
+          "note": "Klein bf16 15 步，约 1–2 分钟"
+        }
+      ]
+    },
+    {
+      "id": "moss",
+      "name": "MOSS-Image SFT · 文生图",
+      "defaultNegative": "nsfw, worst quality, bad anatomy, watermark, jpeg artifact, blurry, low resolution",
+      "note": "文字与中文指令强；bf16 在 16GB 卡上偏重，慢或 OOM 时换 Qwen-Image",
+      "graph": "moss.api.json",
+      "edit": {
+        "positive": [
+          "4",
+          "text"
+        ],
+        "negative": [
+          "5",
+          "text"
+        ],
+        "seed": [
+          "8",
+          "seed"
+        ],
+        "steps": [
+          "8",
+          "steps"
+        ]
+      },
+      "tiers": [
+        {
+          "id": "high",
+          "label": "高质量",
+          "steps": 50,
+          "negative": true,
+          "note": "官方 50 步 CFG 3，最自然，约 5–15 分钟"
+        },
+        {
+          "id": "standard",
+          "label": "标准",
+          "steps": 25,
+          "negative": true,
+          "note": "25 步，约为高质量一半时间"
+        },
+        {
+          "id": "fast",
+          "label": "快速",
+          "steps": 4,
+          "negative": false,
+          "graph": "moss-fast.api.json",
+          "note": "4 步蒸馏 LoRA（CFG 1，无负向）",
+          "requiresLora": "moss_sft_4step_rank_64_lora_comfyui.safetensors",
+          "edit": {
+            "positive": [
+              "4",
+              "text"
+            ],
+            "seed": [
+              "33",
+              "noise_seed"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
